@@ -1,6 +1,7 @@
 ---
 description: Subagente local de auditoría y revisión de código en modo SOLO LECTURA (seguridad OWASP, SOLID, concurrencia, rendimiento y diffs).
 mode: subagent
+model: ollama/gemma4:12b
 permissions:
   - action: edit
     resource: "*"
