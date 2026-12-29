@@ -56,6 +56,7 @@ Configuración de Ollama: `OLLAMA_VULKAN=1`, `OLLAMA_FLASH_ATTENTION=1`, `OLLAMA
 ├── opencode/
 │   ├── opencode.json                    # Proveedor local Ollama con gemma4:12b (32K ctx)
 │   └── agents/
+│       ├── local-planner.md             # Orquestador 100% local (modo primary, 0 tokens de nube)
 │       ├── java-coder.md
 │       ├── db-expert.md
 │       ├── qa-engineer.md
@@ -95,3 +96,23 @@ Ejecuta `/mcp` en `agy` CLI y confirma que `opencode-subagents` aparezca conecta
 * `delegate_db_expert`
 * `delegate_qa`
 * `delegate_auditor`
+
+---
+
+## Modo 100% Local desde OpenCode (0 tokens de nube)
+
+Los mismos 4 subagentes son **retrocompatibles directamente con OpenCode**, sin usar AGY ni consumir tokens de nube:
+
+1. **Modo interactivo (TUI):**
+   ```powershell
+   cd C:\ruta\de\tu\proyecto-java
+   opencode
+   ```
+   * Pulsa `Tab` para elegir **`local-planner`** (orquesta automáticamente a `db-expert`, `java-coder`, `qa-engineer` y `auditor-reviewer`).
+   * O invoca cualquier subagente directamente escribiendo `@java-coder`, `@db-expert`, `@qa-engineer` o `@auditor-reviewer`.
+
+2. **Modo CLI directo (una sola tarea):**
+   ```powershell
+   opencode run --agent local-planner "Crea un servicio OrderService en Java 21 con tests JUnit 5 y audítalo"
+   opencode run --agent auditor-reviewer "Audita el código actual en busca de bugs y vulnerabilidades OWASP"
+   ```
