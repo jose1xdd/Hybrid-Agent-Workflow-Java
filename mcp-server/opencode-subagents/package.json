@@ -1,0 +1,10 @@
+{
+  "name": "opencode-subagents-mcp",
+  "version": "1.0.0",
+  "description": "MCP stdio bridge delegating specialized local coding subagents to OpenCode (Java Coder, DB Expert, QA Engineer, Auditor/Reviewer) with VRAM concurrency control.",
+  "type": "module",
+  "main": "index.mjs",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0"
+  }
+}
