@@ -28,15 +28,23 @@ flowchart TD
 
 ---
 
-## Benchmark Real en AMD Radeon RX 9060 XT (16 GB VRAM, Windows + Vulkan)
+## Benchmark Real en AMD Radeon RX 9060 XT (16 GB VRAM, Windows)
 
-Configuración de Ollama: `OLLAMA_VULKAN=1`, `OLLAMA_FLASH_ATTENTION=1`, `OLLAMA_KV_CACHE_TYPE=q8_0`, `OLLAMA_NUM_PARALLEL=2`.
-
+### 1. Comparativa de Modelos (16K ctx)
 | Modelo | Generación | Prompt Eval | GPU Offload | Java 21 Checks | Tool Calling |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **`gemma4:12b` (Seleccionado)** | **68.3 tok/s** | 250.1 tok/s | **100% GPU** | **3/3** | **PASS** |
 | `qwen3:14b` | 31.2 tok/s | 271.2 tok/s | 100% GPU | 2/3 | PASS |
 | `qwen2.5-coder:14b` | 31.7 tok/s | 421.6 tok/s | 100% GPU | 3/3 | **FAIL** |
+
+### 2. Optimización de Backend y Contexto Largo (`gemma4:12b`, 5,775 tokens de entrada Java a 32K ctx)
+Configuración ganadora: **ROCm nativo** (Ollama `0.40+`, sin `OLLAMA_VULKAN`), `OLLAMA_CONTEXT_LENGTH=32768`, `OLLAMA_FLASH_ATTENTION=1`, `OLLAMA_KV_CACHE_TYPE=q8_0`, `OLLAMA_NUM_PARALLEL=2`.
+
+| Perfil | Backend | Contexto | KV Cache | Parallel | Prompt (tok/s) | Generación (tok/s) | GPU |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`rocm_32k_q8_p2` (Ganador)** | **ROCm nativo** | **32,768** | **`q8_0`** | **2** | **1,189.9** | **64.3** | **100% GPU** |
+| `rocm_32k_q8_p1` | ROCm nativo | 32,768 | `q8_0` | 1 | 1,194.5 | 62.1 | 100% GPU |
+| `vulkan_32k_q8_p2` | Vulkan | 32,768 | `q8_0` | 2 | 1,127.8 | 64.1 | 100% GPU |
 
 ---
 
