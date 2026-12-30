@@ -1,7 +1,7 @@
 ---
 description: Subagente local experto en desarrollo Java 21, Spring Boot, Maven/Gradle, Clean Architecture y refactorización.
 mode: subagent
-model: ollama/gemma4:12b
+model: ollama/gpt-oss:20b
 permissions:
   - action: shell
     resource: "rm -rf*"

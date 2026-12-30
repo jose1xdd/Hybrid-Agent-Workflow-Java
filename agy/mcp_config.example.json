@@ -6,7 +6,7 @@
         "C:/Users/<TU_USUARIO>/tools/opencode-subagents-mcp/index.mjs"
       ],
       "env": {
-        "OPENCODE_MAX_CONCURRENT": "2",
+        "OPENCODE_MAX_CONCURRENT": "1",
         "OPENCODE_MAX_OUTPUT_CHARS": "16000"
       }
     }

@@ -1,7 +1,7 @@
 ---
 description: Subagente local experto en bases de datos relacionales/NoSQL, migraciones Flyway/Liquibase, índices, optimización SQL y JPA/Hibernate.
 mode: subagent
-model: ollama/gemma4:12b
+model: ollama/gpt-oss:20b
 permissions:
   - action: shell
     resource: "rm -rf*"

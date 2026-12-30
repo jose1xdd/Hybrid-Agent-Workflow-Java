@@ -8,22 +8,15 @@
         "baseURL": "http://localhost:11434/v1"
       },
       "models": {
-        "gemma4:12b": {
-          "name": "Gemma 4 12B (Local GPU)",
+        "gpt-oss:20b": {
+          "name": "GPT-OSS 20B (Local GPU)",
           "limit": {
             "context": 32768,
-            "output": 8192
-          }
-        },
-        "qwen3:14b": {
-          "name": "Qwen 3 14B (Local GPU)",
-          "limit": {
-            "context": 24576,
             "output": 8192
           }
         }
       }
     }
   },
-  "model": "ollama/gemma4:12b"
+  "model": "ollama/gpt-oss:20b"
 }

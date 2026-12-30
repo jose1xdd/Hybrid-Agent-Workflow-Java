@@ -1,7 +1,7 @@
 ---
 description: Subagente local especialista en QA y testing Java (JUnit 5, Mockito, AssertJ, Testcontainers) que crea y ejecuta pruebas.
 mode: subagent
-model: ollama/gemma4:12b
+model: ollama/gpt-oss:20b
 permissions:
   - action: shell
     resource: "rm -rf*"
