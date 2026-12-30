@@ -1,0 +1,11 @@
+{
+  "name": "postgres-dba-mcp",
+  "version": "1.0.0",
+  "description": "Safe PostgreSQL MCP server for db-expert (OpenCode) and AGY with read-only queries, EXPLAIN ANALYZE, schema inspection, and guarded local migrations.",
+  "type": "module",
+  "main": "index.mjs",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "pg": "^8.13.1"
+  }
+}

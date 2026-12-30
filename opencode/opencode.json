@@ -20,5 +20,19 @@
       }
     }
   },
-  "model": "ollama/gpt-oss:20b"
+  "model": "ollama/gpt-oss:20b",
+  "mcp": {
+    "servers": {
+      "postgres-dba": {
+        "type": "local",
+        "command": [
+          "node",
+          "C:/Users/Jose/tools/postgres-mcp/index.mjs"
+        ],
+        "environment": {
+          "POSTGRES_URL": "postgresql://postgres:postgres@localhost:5432/devdb"
+        }
+      }
+    }
+  }
 }

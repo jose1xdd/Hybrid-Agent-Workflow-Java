@@ -65,8 +65,11 @@ Incluye compilación real con **`javac` (JDK 21)** y prueba de **200 transferenc
 │   ├── verify-java-project.ps1             # Gate estático + Maven (Clean Arch, SOLID, OWASP, compile/test)
 │   └── eval-agents.mjs                     # Harness de regresión y cumplimiento de guardrails
 ├── mcp-server/
-│   └── opencode-subagents/
-│       ├── index.mjs                    # Puente MCP stdio v1.1 (semáforo VRAM, Git diff telemetry, run_java_harness)
+│   ├── opencode-subagents/
+│   │   ├── index.mjs                    # Puente MCP stdio v1.1 (semáforo VRAM, Git diff telemetry, run_java_harness)
+│   │   └── package.json
+│   └── postgres-dba/
+│       ├── index.mjs                    # Servidor MCP seguro para PostgreSQL 17 (READ ONLY, EXPLAIN, DDL guardado)
 │       └── package.json
 ├── opencode/
 │   ├── opencode.json                    # Proveedor local Ollama con gpt-oss:20b (32K ctx)
