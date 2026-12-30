@@ -10,6 +10,8 @@
       "models": {
         "gpt-oss:20b": {
           "name": "GPT-OSS 20B (Local GPU)",
+          "tools": true,
+          "reasoning": true,
           "limit": {
             "context": 32768,
             "output": 8192
