@@ -25,6 +25,15 @@ Usa esta skill para tareas de desarrollo, refactorización, base de datos, testi
    * `delegate_auditor`: Auditoría y revisión en modo **solo lectura** (Clean Architecture, SOLID, OWASP Top 10, concurrencia, diffs).
    * `run_java_harness`: Gate determinista a `$0` tokens (`audit` | `compile` | `test`) que valida Clean Architecture (`domain/` libre de Spring/JPA), SOLID (sin `@Autowired` en campos), OWASP y compilación/tests Maven.
 
+## Skills Estándar Compartidas (Retrocompatibles AGY + OpenCode)
+Tanto AGY como los subagentes de OpenCode disponen bajo demanda de:
+* `java-architecture-clean-hexagonal` (Clean Architecture, Hexagonal Ports & Adapters, DDD táctico, RFC 9457)
+* `java-solid-clean-code` (SOLID, Effective Java 21, ISO/IEC 25010)
+* `relational-db-normalization-sql` (1FN–3FN/BCNF, ACID, Expand & Contract, índices ESR, JPA N+1)
+* `qa-blackbox-whitebox-testing` (ISTQB Caja Negra/Caja Blanca, ISO 29119, FIRST/AAA, ArchUnit)
+* `security-owasp-audit` (OWASP Top 10, ASVS L2, CWE Top 25, SEI CERT Java)
+* `api-and-handoff-standards` (OpenAPI 3.1, REST Nivel 2, Design by Contract + Gherkin)
+
 ## Flujo Estándar de Ejecución
 
 1. **Planificación (AGY):** Define capas Clean Architecture (`domain` / `application` / `infrastructure`), contratos y criterios de aceptación.

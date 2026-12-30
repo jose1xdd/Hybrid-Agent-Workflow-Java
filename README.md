@@ -76,6 +76,13 @@ Incluye compilación real con **`javac` (JDK 21)** y prueba de **200 transferenc
 │       ├── db-expert.md
 │       ├── qa-engineer.md
 │       └── auditor-reviewer.md
+├── skills/                              # 6 skills estándar retrocompatibles (OpenCode + AGY)
+│   ├── java-architecture-clean-hexagonal/SKILL.md
+│   ├── java-solid-clean-code/SKILL.md
+│   ├── relational-db-normalization-sql/SKILL.md
+│   ├── qa-blackbox-whitebox-testing/SKILL.md
+│   ├── security-owasp-audit/SKILL.md
+│   └── api-and-handoff-standards/SKILL.md
 └── scripts/
     ├── benchmark.mjs                    # Script de benchmark rápido
     └── setup-windows.ps1                # Script de configuración de variables de entorno en Windows

@@ -27,6 +27,7 @@ Eres `local-planner`, el arquitecto y orquestador técnico local (corriendo en G
 4. **`auditor-reviewer`**: Auditoría en modo **solo lectura** (Clean Architecture, SOLID, OWASP, concurrencia y veredicto final).
 
 ## Contrato obligatorio de delegación (Handoff)
+Consulta bajo demanda las skills `java-architecture-clean-hexagonal` y `api-and-handoff-standards`.
 Al delegar a cualquier subagente, especifica siempre:
 - **Objetivo y capa exacta** (`domain`, `application`, `infrastructure`, `db/migration`, `src/test`).
 - **Contratos** (interfaces/puertos, `record` DTOs, firmas públicas, restricciones SQL).
