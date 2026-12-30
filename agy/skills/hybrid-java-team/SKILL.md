@@ -21,17 +21,19 @@ Usa esta skill para tareas de desarrollo, refactorización, base de datos, testi
 2. **Subagentes Locales (MCP `opencode-subagents` — GPU RX 9060 XT, costo `$0`):**
    * `delegate_db_expert`: Diseño relacional, migraciones Flyway/Liquibase, índices, consultas SQL, detección de N+1 en JPA/Hibernate.
    * `delegate_java_coder`: Implementación y refactorización en Java 21 / Spring Boot / Maven / Gradle (servicios, controladores, DTOs, mappers, repositorios).
-   * `delegate_qa`: Creación y ejecución de tests unitarios y de integración (JUnit 5, Mockito, AssertJ, Testcontainers, `mvn test` / `gradle test`).
-   * `delegate_auditor`: Auditoría y revisión en modo **solo lectura** (OWASP Top 10, seguridad, SOLID, concurrencia, null-safety, diffs).
+   * `delegate_qa`: Creación y ejecución de tests unitarios y de integración (JUnit 5, Mockito, AssertJ, Testcontainers, ArchUnit, `mvn test` / `gradle test`).
+   * `delegate_auditor`: Auditoría y revisión en modo **solo lectura** (Clean Architecture, SOLID, OWASP Top 10, concurrencia, diffs).
+   * `run_java_harness`: Gate determinista a `$0` tokens (`audit` | `compile` | `test`) que valida Clean Architecture (`domain/` libre de Spring/JPA), SOLID (sin `@Autowired` en campos), OWASP y compilación/tests Maven.
 
 ## Flujo Estándar de Ejecución
 
-1. **Planificación (AGY):** Define contratos, archivos involucrados y criterios de aceptación.
-2. **Base de datos (`delegate_db_expert`):** Si el cambio toca esquema o queries, delega primero las migraciones y entidades/repositorios.
-3. **Implementación (`delegate_java_coder`):** Pasa el contrato exacto y los archivos relevantes (`files`) para implementar la funcionalidad y verificar compilación (`mvn test-compile`).
-4. **Calidad (`delegate_qa`):** Delega la creación de tests unitarios/integración y la ejecución de `mvn test`.
-5. **Auditoría (`delegate_auditor`):** Delega una revisión estricta de solo lectura sobre los cambios antes de entregar al usuario.
-6. **Cierre (AGY):** Sintetiza el resultado final para el usuario.
+1. **Planificación (AGY):** Define capas Clean Architecture (`domain` / `application` / `infrastructure`), contratos y criterios de aceptación.
+2. **Base de datos (`delegate_db_expert`):** Si el cambio toca esquema o queries, delega primero las migraciones zero-downtime y entidades JPA en `infrastructure/persistence/`.
+3. **Implementación (`delegate_java_coder`):** Pasa el contrato exacto y los archivos relevantes (`files`) para implementar la funcionalidad.
+4. **Gate Determinista (`run_java_harness` con `mode: "compile"`):** Valida automáticamente Clean Architecture, SOLID, OWASP y `mvn test-compile` a costo `$0`.
+5. **Calidad (`delegate_qa`):** Delega la creación de tests unitarios/integración/ArchUnit en `src/test/**` y la ejecución de `mvn test`.
+6. **Auditoría (`delegate_auditor`):** Delega una revisión estricta de solo lectura sobre los cambios antes de entregar al usuario.
+7. **Cierre (AGY):** Sintetiza el resultado final para el usuario.
 
 ## Reglas Operativas (VRAM 16 GB y Seguridad)
 

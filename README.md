@@ -59,9 +59,14 @@ Incluye compilación real con **`javac` (JDK 21)** y prueba de **200 transferenc
 │   └── skills/
 │       └── hybrid-java-team/
 │           └── SKILL.md                 # Skill de orquestación para AGY
+├── harnesses/
+│   ├── java/
+│   │   └── CleanArchitectureArchTest.java  # Fitness functions ArchUnit (Clean Architecture + SOLID)
+│   ├── verify-java-project.ps1             # Gate estático + Maven (Clean Arch, SOLID, OWASP, compile/test)
+│   └── eval-agents.mjs                     # Harness de regresión y cumplimiento de guardrails
 ├── mcp-server/
 │   └── opencode-subagents/
-│       ├── index.mjs                    # Puente MCP stdio (semáforo VRAM, NDJSON parser, stdio ignore)
+│       ├── index.mjs                    # Puente MCP stdio v1.1 (semáforo VRAM, Git diff telemetry, run_java_harness)
 │       └── package.json
 ├── opencode/
 │   ├── opencode.json                    # Proveedor local Ollama con gpt-oss:20b (32K ctx)

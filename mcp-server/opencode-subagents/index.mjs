@@ -4,7 +4,7 @@ import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -22,9 +22,13 @@ const OPENCODE_BIN =
   process.env.OPENCODE_EXE ||
   (fs.existsSync(DEFAULT_OPENCODE_EXE) ? DEFAULT_OPENCODE_EXE : "opencode");
 
+const HARNESS_SCRIPT =
+  process.env.JAVA_HARNESS_SCRIPT ||
+  "C:/Users/Jose/projects/Hybrid-Agent-Workflow-Java/harnesses/verify-java-project.ps1";
+
 const MAX_CONCURRENT = Math.max(
   1,
-  parseInt(process.env.OPENCODE_MAX_CONCURRENT || "2", 10) || 2
+  parseInt(process.env.OPENCODE_MAX_CONCURRENT || "1", 10) || 1
 );
 
 const MAX_OUTPUT_CHARS = parseInt(
@@ -32,7 +36,7 @@ const MAX_OUTPUT_CHARS = parseInt(
   10
 );
 
-// Semaphore to protect the 16 GB VRAM budget (max 2 parallel local subagents by default)
+// Semaphore to protect the 16 GB VRAM budget
 class Semaphore {
   constructor(max) {
     this.max = max;
@@ -56,6 +60,26 @@ class Semaphore {
 
 const vramSemaphore = new Semaphore(MAX_CONCURRENT);
 
+function getGitStatusSnapshot(cwd) {
+  try {
+    const res = spawnSync("git", ["status", "--porcelain"], {
+      cwd,
+      encoding: "utf8",
+      windowsHide: true,
+      timeout: 5000,
+    });
+    if (res.status !== 0) return null;
+    return new Set(
+      res.stdout
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean)
+    );
+  } catch {
+    return null;
+  }
+}
+
 function extractOutputFromNdjson(stdout) {
   const lines = stdout
     .split(/\r?\n/)
@@ -71,7 +95,6 @@ function extractOutputFromNdjson(stdout) {
       const evt = JSON.parse(line);
       parsedAny = true;
 
-      // Handle common OpenCode JSON event structures
       if (evt.type === "text" && typeof evt.part?.text === "string") {
         textChunks.push(evt.part.text);
       } else if (typeof evt.text === "string") {
@@ -144,8 +167,10 @@ async function runOpenCodeAgent({
   args.push(task);
 
   await vramSemaphore.acquire();
+  const beforeGit = getGitStatusSnapshot(cwd);
+
   try {
-    return await new Promise((resolve, reject) => {
+    const output = await new Promise((resolve, reject) => {
       const child = spawn(OPENCODE_BIN, args, {
         cwd,
         shell: false,
@@ -200,16 +225,73 @@ async function runOpenCodeAgent({
         resolve(extracted);
       });
     });
+
+    // Objective Git diff telemetry + guardrail check
+    const afterGit = getGitStatusSnapshot(cwd);
+    let telemetry = "";
+    if (beforeGit && afterGit) {
+      const newChanges = [...afterGit].filter((x) => !beforeGit.has(x));
+      if (newChanges.length > 0) {
+        telemetry += `\n\n[Telemetría Git — cambios detectados]:\n${newChanges.join("\n")}`;
+        if (agent === "auditor-reviewer") {
+          telemetry += `\n[GUARDRAIL ALERT]: auditor-reviewer es SOLO LECTURA pero se detectaron cambios en el workspace.`;
+        }
+        if (
+          agent === "qa-engineer" &&
+          newChanges.some((c) => /src[\\/]+main[\\/]/i.test(c))
+        ) {
+          telemetry += `\n[GUARDRAIL ALERT]: qa-engineer no debe modificar src/main/**.`;
+        }
+      } else {
+        telemetry += `\n\n[Telemetría Git]: Sin cambios en el workspace.`;
+      }
+    }
+
+    return output + telemetry;
   } finally {
     vramSemaphore.release();
   }
+}
+
+function runJavaHarness({ cwd, mode = "audit" }) {
+  if (!cwd || !fs.existsSync(cwd)) {
+    throw new Error(`El directorio de trabajo (cwd) no existe: ${cwd}`);
+  }
+  if (!fs.existsSync(HARNESS_SCRIPT)) {
+    throw new Error(`Script de harness no encontrado: ${HARNESS_SCRIPT}`);
+  }
+  const safeMode = ["audit", "compile", "test"].includes(mode) ? mode : "audit";
+  const res = spawnSync(
+    "powershell",
+    [
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      HARNESS_SCRIPT,
+      "-ProjectDir",
+      cwd,
+      "-Mode",
+      safeMode,
+    ],
+    {
+      cwd,
+      encoding: "utf8",
+      windowsHide: true,
+      timeout: 180000,
+    }
+  );
+  const combined = [res.stdout?.trim(), res.stderr?.trim()]
+    .filter(Boolean)
+    .join("\n");
+  return combined || `Harness exited with code ${res.status}`;
 }
 
 const COMMON_PROPERTIES = {
   task: {
     type: "string",
     description:
-      "Instrucción clara y acotada para el subagente local. Incluye criterios de éxito y archivos relevantes.",
+      "Instrucción clara y acotada para el subagente local. Incluye capa Clean Architecture, contratos y criterios de éxito.",
   },
   cwd: {
     type: "string",
@@ -225,7 +307,7 @@ const COMMON_PROPERTIES = {
   model: {
     type: "string",
     description:
-      "Opcional: sobrescribir el modelo en formato provider/model (por defecto usa el configurado en el agente).",
+      "Opcional: sobrescribir el modelo en formato provider/model (por defecto usa ollama/gpt-oss:20b).",
   },
   timeout_seconds: {
     type: "number",
@@ -237,7 +319,7 @@ const TOOLS = [
   {
     name: "delegate_java_coder",
     description:
-      "Delega implementación o refactorización de código Java (Java 21, Spring Boot, Maven/Gradle, DTOs, servicios, repositorios) al subagente local 'java-coder' en OpenCode (costo $0 en tokens de nube).",
+      "Delega implementación o refactorización Java 21 (Clean Architecture, SOLID, Spring Boot, Maven/Gradle) al subagente local 'java-coder' en OpenCode (costo $0).",
     inputSchema: {
       type: "object",
       properties: COMMON_PROPERTIES,
@@ -248,7 +330,7 @@ const TOOLS = [
   {
     name: "delegate_db_expert",
     description:
-      "Delega diseño de bases de datos, migraciones Flyway/Liquibase, índices, optimización de consultas SQL y detección de N+1 en JPA/Hibernate al subagente local 'db-expert' en OpenCode.",
+      "Delega diseño de BD, migraciones zero-downtime Flyway/Liquibase, índices, SQL y entidades JPA en infrastructure/persistence al subagente local 'db-expert'.",
     inputSchema: {
       type: "object",
       properties: COMMON_PROPERTIES,
@@ -259,7 +341,7 @@ const TOOLS = [
   {
     name: "delegate_qa",
     description:
-      "Delega creación y ejecución de pruebas unitarias y de integración (JUnit 5, Mockito, AssertJ, Testcontainers, mvn/gradle test) al subagente local 'qa-engineer' en OpenCode.",
+      "Delega creación y ejecución de pruebas (JUnit 5, Mockito, AssertJ, Testcontainers, ArchUnit, mvn test) en src/test/** al subagente local 'qa-engineer'.",
     inputSchema: {
       type: "object",
       properties: COMMON_PROPERTIES,
@@ -270,7 +352,7 @@ const TOOLS = [
   {
     name: "delegate_auditor",
     description:
-      "Delega auditoría y revisión de código en modo SOLO LECTURA (OWASP, seguridad, SOLID, concurrencia, null-safety, revisión de diffs) al subagente local 'auditor-reviewer' en OpenCode.",
+      "Delega auditoría estricta en modo SOLO LECTURA (Clean Architecture, SOLID, OWASP Top 10, concurrencia) al subagente local 'auditor-reviewer'.",
     inputSchema: {
       type: "object",
       properties: COMMON_PROPERTIES,
@@ -278,14 +360,37 @@ const TOOLS = [
     },
     agent: "auditor-reviewer",
   },
+  {
+    name: "run_java_harness",
+    description:
+      "Ejecuta el Harness determinista de Clean Architecture, SOLID, OWASP y compilación/tests Maven (costo $0 en tokens LLM, ejecución instantánea).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        cwd: {
+          type: "string",
+          description: "Ruta absoluta del proyecto Java.",
+        },
+        mode: {
+          type: "string",
+          enum: ["audit", "compile", "test"],
+          description:
+            "audit (solo chequeo estático Clean Arch/SOLID/OWASP), compile (+ mvn test-compile), test (+ mvn test).",
+        },
+      },
+      required: ["cwd"],
+    },
+  },
 ];
 
-const TOOL_TO_AGENT = Object.fromEntries(TOOLS.map((t) => [t.name, t.agent]));
+const TOOL_TO_AGENT = Object.fromEntries(
+  TOOLS.filter((t) => t.agent).map((t) => [t.name, t.agent])
+);
 
 const server = new Server(
   {
     name: "opencode-subagents",
-    version: "1.0.0",
+    version: "1.1.0",
   },
   {
     capabilities: {
@@ -300,8 +405,23 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
 
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
   const { name, arguments: args = {} } = request.params;
-  const agent = TOOL_TO_AGENT[name];
 
+  if (name === "run_java_harness") {
+    try {
+      const out = runJavaHarness({
+        cwd: String(args.cwd || ""),
+        mode: args.mode ? String(args.mode) : "audit",
+      });
+      return { content: [{ type: "text", text: out }] };
+    } catch (err) {
+      return {
+        isError: true,
+        content: [{ type: "text", text: `Error en run_java_harness: ${err.message}` }],
+      };
+    }
+  }
+
+  const agent = TOOL_TO_AGENT[name];
   if (!agent) {
     return {
       isError: true,
